@@ -1,0 +1,727 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+  <title>Patron Fragrances | Haute Parfumerie</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <!-- Lightbox gallery for zoomable media -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/lightgallery/2.7.1/css/lightgallery-bundle.min.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lightgallery/2.7.1/lightgallery.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lightgallery/2.7.1/plugins/zoom/lg-zoom.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/lightgallery/2.7.1/plugins/video/lg-video.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: #0a0a0a;
+      color: #ece9e0;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    h1, h2, h3, .luxury-font, .perfume-name, .nav-logo, .brand-headline {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .glass {
+      background: rgba(20, 20, 20, 0.55);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      box-shadow: 0 20px 35px rgba(0, 0, 0, 0.5);
+    }
+
+    .gold-text {
+      background: linear-gradient(135deg, #e0b53a, #f9e07a, #c9931e);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .btn-premium, button:not(.no-style) {
+      background: linear-gradient(145deg, #b8860b, #d4af37);
+      border: none;
+      color: #0a0a0a;
+      font-weight: 600;
+      letter-spacing: 1px;
+      border-radius: 36px !important;
+      padding: 0.9rem 2rem;
+      transition: all 0.4s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(212, 175, 55, 0.2);
+      font-family: 'Inter', sans-serif;
+    }
+
+    .btn-premium:hover {
+      background: linear-gradient(145deg, #d4af37, #f9e076);
+      box-shadow: 0 8px 28px rgba(212, 175, 55, 0.7);
+      transform: translateY(-2px);
+    }
+
+    /* Loading screen */
+    #loading-screen {
+      position: fixed;
+      inset: 0;
+      background: #000000;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: opacity 1.2s ease, visibility 1.2s;
+    }
+    .logo-animation {
+      font-size: 5rem;
+      color: #d4af37;
+      animation: floatGlow 2s infinite alternate;
+    }
+    @keyframes floatGlow {
+      0% { text-shadow: 0 0 20px #d4af37; transform: translateY(0px); }
+      100% { text-shadow: 0 0 55px #f9e076; transform: translateY(-12px); }
+    }
+    .loading-crown { animation: crownSpin 1.8s ease-in-out infinite; }
+    @keyframes crownSpin { 0% { transform: scale(1) rotate(0deg); } 50% { transform: scale(1.1) rotate(5deg); } 100% { transform: scale(1) rotate(0deg); } }
+    .loading-text-glow {
+      background: linear-gradient(135deg, #e0b53a, #fff0b5, #d4af37);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      font-size: 2.8rem;
+      margin-top: 1rem;
+    }
+    .luxury-loader {
+      width: 180px;
+      height: 2px;
+      background: linear-gradient(90deg, transparent, #d4af37, #f9e076, #d4af37, transparent);
+      margin-top: 2rem;
+      animation: shimmer 1.5s infinite;
+    }
+    @keyframes shimmer { 0% { background-position: -200%; } 100% { background-position: 200%; } }
+
+    /* particle canvas */
+    #particle-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 0;
+      pointer-events: none;
+    }
+    .content { position: relative; z-index: 2; }
+
+    /* Mobile menu */
+    .mobile-menu {
+      position: fixed;
+      top: 0;
+      left: -290px;
+      width: 270px;
+      height: 100vh;
+      background: rgba(0, 0, 0, 0.96);
+      backdrop-filter: blur(32px);
+      border-right: 1px solid #d4af37;
+      z-index: 1002;
+      transition: left 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+      padding: 3rem 1.8rem;
+      display: flex;
+      flex-direction: column;
+      gap: 2rem;
+    }
+    .mobile-menu.open { left: 0; }
+    .mobile-menu a {
+      color: #f0e9cf;
+      text-decoration: none;
+      font-size: 1.3rem;
+      font-family: 'Cormorant Garamond', serif;
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+    }
+
+    /* Cart Drawer */
+    .cart-drawer {
+      position: fixed;
+      top: 0;
+      right: -450px;
+      width: 380px;
+      max-width: 88vw;
+      height: 100vh;
+      background: rgba(8, 8, 8, 0.96);
+      backdrop-filter: blur(32px);
+      border-left: 1px solid #d4af37;
+      z-index: 1001;
+      transition: right 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+      padding: 2rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+    }
+    .cart-drawer.open { right: 0; }
+
+    .nav-container {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.8rem 1.6rem;
+      background: rgba(5, 5, 5, 0.7);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(212, 175, 55, 0.4);
+      margin: 12px 16px;
+      border-radius: 60px !important;
+    }
+
+    /* VERTICAL STRAIGHT LINE BETWEEN P and F */
+    .logo-pf {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.2rem;
+    }
+    .logo-pf .letter {
+      background: linear-gradient(135deg, #e0b53a, #f9e07a, #c9931e);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .logo-pf .vertical-line {
+      width: 2px;
+      height: 28px;
+      background: linear-gradient(180deg, #d4af37, #f9e076);
+      display: inline-block;
+      margin: 0 4px;
+    }
+
+    /* Cart icon + counter */
+    .cart-wrapper {
+      position: relative;
+      display: inline-block;
+    }
+    .cart-count {
+      position: absolute;
+      top: -8px;
+      right: -12px;
+      background: #d4af37;
+      color: #0a0a0a;
+      font-size: 0.7rem;
+      font-weight: bold;
+      border-radius: 30px;
+      padding: 2px 6px;
+      min-width: 18px;
+      text-align: center;
+      box-shadow: 0 0 6px gold;
+      font-family: 'Inter', sans-serif;
+    }
+
+    /* Gallery grid */
+    .media-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.2rem;
+      margin-top: 1.5rem;
+    }
+    .media-item {
+      background: #111;
+      border-radius: 24px;
+      overflow: hidden;
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      transition: transform 0.3s ease;
+      cursor: pointer;
+    }
+    .media-item:hover { transform: scale(1.02); border-color: #d4af37; }
+    .media-item img, .media-item video {
+      width: 100%;
+      height: 240px;
+      object-fit: cover;
+      display: block;
+      background: #000;
+    }
+    video { pointer-events: auto; }
+
+    /* Cart animations */
+    .cart-bounce { animation: cartBounceAnim 0.5s cubic-bezier(0.34, 1.2, 0.64, 1); }
+    @keyframes cartBounceAnim { 0%,100%{transform:scale(1);} 40%{transform:scale(1.2);} 70%{transform:scale(0.95);} }
+    .cart-pulse { animation: cartPulseGlow 0.4s ease-out 2; }
+    @keyframes cartPulseGlow { 0% { filter: drop-shadow(0 0 0px #d4af37); } 50% { filter: drop-shadow(0 0 14px #f9e076); } }
+
+    .flying-perfume {
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      transition: all 0.75s cubic-bezier(0.2, 0.9, 0.4, 1.2);
+      will-change: transform, opacity;
+    }
+    .toast-success {
+      position: fixed;
+      bottom: 30px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(0, 0, 0, 0.85);
+      backdrop-filter: blur(24px);
+      border: 1px solid #d4af37;
+      border-radius: 60px;
+      padding: 12px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #f5e7a7;
+      z-index: 10000;
+      opacity: 0;
+      transition: all 0.4s ease;
+      pointer-events: none;
+    }
+    .toast-success.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    
+    .collection-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 2rem;
+    }
+    .fragrance-icon { background: #151515; border-radius: 28px; margin-bottom: 12px; display: flex; align-items: center; justify-content: center; height: 170px; }
+    .product-card { border-radius: 32px !important; padding: 1.5rem; }
+    
+    /* refined note styling */
+    .note-description {
+      font-family: 'Inter', sans-serif;
+      font-size: 0.7rem;
+      letter-spacing: 0.03em;
+      font-weight: 400;
+      color: #c9c5b5;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      margin: 0.5rem 0 0.25rem;
+      text-transform: uppercase;
+      opacity: 0.85;
+    }
+    .note-divider {
+      display: inline-block;
+      width: 1.2px;
+      height: 10px;
+      background: linear-gradient(180deg, #d4af37, #f9e076);
+      margin: 0 2px;
+      vertical-align: middle;
+    }
+    .product-price {
+      font-size: 1.25rem;
+      font-weight: bold;
+      margin-top: 0.4rem;
+    }
+    .perfume-sub {
+      font-size: 0.7rem;
+      letter-spacing: 0.5px;
+      font-weight: 300;
+      margin-bottom: 0.2rem;
+      color: #b8aa7a;
+    }
+
+    /* Checkout Form Modal (glassy, premium) */
+    .checkout-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.85);
+      backdrop-filter: blur(20px);
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      visibility: hidden;
+      opacity: 0;
+      transition: all 0.4s ease;
+    }
+    .checkout-modal.active {
+      visibility: visible;
+      opacity: 1;
+    }
+    .modal-content {
+      background: rgba(10,10,10,0.96);
+      backdrop-filter: blur(25px);
+      border: 1px solid #d4af37;
+      border-radius: 42px;
+      width: 90%;
+      max-width: 460px;
+      padding: 2rem 1.8rem;
+      box-shadow: 0 30px 50px rgba(0,0,0,0.7);
+      transform: scale(0.95);
+      transition: transform 0.3s cubic-bezier(0.2,0.9,0.4,1.1);
+    }
+    .checkout-modal.active .modal-content {
+      transform: scale(1);
+    }
+    .modal-content h3 {
+      font-size: 1.8rem;
+      margin-bottom: 1.2rem;
+    }
+    .form-group {
+      margin-bottom: 1.2rem;
+    }
+    .form-group label {
+      display: block;
+      font-size: 0.75rem;
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+      color: #d4af37;
+      font-weight: 500;
+    }
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      background: rgba(30,30,30,0.8);
+      border: 1px solid rgba(212,175,55,0.5);
+      border-radius: 28px;
+      padding: 12px 18px;
+      color: #fff;
+      font-family: 'Inter', sans-serif;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      outline: none;
+      border-color: #d4af37;
+      box-shadow: 0 0 12px rgba(212,175,55,0.4);
+    }
+    .radio-group {
+      display: flex;
+      gap: 1.5rem;
+      margin-top: 8px;
+    }
+    .radio-group label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+      color: #ece9e0;
+    }
+    .modal-buttons {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1.8rem;
+    }
+    .modal-buttons button {
+      flex: 1;
+    }
+    .error-msg {
+      color: #ffb347;
+      font-size: 0.7rem;
+      margin-top: 5px;
+    }
+  </style>
+</head>
+<body>
+
+<div id="loading-screen">
+  <div class="logo-animation"><i class="fas fa-crown loading-crown"></i></div>
+  <h1 class="loading-text-glow">PATRON FRAGRANCES</h1>
+  <p style="color:#b89a3b; letter-spacing: 6px;">LUXURY IN EVERY DROP</p>
+  <div class="luxury-loader"></div>
+</div>
+
+<canvas id="particle-canvas"></canvas>
+
+<div class="content">
+  <!-- Mobile menu -->
+  <div class="mobile-menu" id="mobile-menu">
+    <i class="fas fa-times close-menu" id="close-menu-btn" style="font-size: 1.5rem; color: #d4af37; align-self: flex-end; cursor:pointer;"></i>
+    <a href="#">HOME</a>
+    <a href="#shop">SIGNATURE SCENTS</a>
+    <a href="#about">THE PERFUMER</a>
+    <a href="#gallery">GALLERY</a>
+    <a href="#workshop">WORKSHOP</a>
+    <a href="#contact">CONTACT</a>
+  </div>
+
+  <nav class="nav-container">
+    <i class="fas fa-bars gold-text" id="hamburger-btn" style="font-size: 1.7rem; cursor: pointer;"></i>
+    <div class="logo-pf">
+      <span class="letter">P</span>
+      <span class="vertical-line"></span>
+      <span class="letter">F</span>
+    </div>
+    <div class="cart-wrapper" id="cart-wrapper">
+      <i class="fas fa-shopping-bag gold-text" id="cart-icon" style="font-size: 1.7rem; cursor: pointer;"></i>
+      <span id="cart-counter" class="cart-count" style="display: none;">0</span>
+    </div>
+  </nav>
+
+  <!-- Hero -->
+  <section style="min-height: 70vh; display: flex; align-items: center; justify-content: center; text-align: center; padding: 1.5rem;">
+    <div><h1 class="gold-text" style="font-size: clamp(3rem, 8vw, 5.8rem);">Patron Fragrance</h1><p style="letter-spacing: 5px;">AFTER HOURS · TOBACCO OUD · DIVINE</p><div style="margin-top: 2rem;"><button class="btn-premium" id="exploreBtn">DISCOVER COLLECTION</button></div></div>
+  </section>
+
+  <!-- About Precious -->
+  <section id="about" style="padding: 4rem 1.5rem; max-width: 1100px; margin: auto;">
+    <div style="display: flex; flex-wrap: wrap; gap: 2rem; align-items: center;">
+      <div style="flex:1; text-align:center;"><div class="glass" style="width:200px; height:250px; margin:auto; border-radius: 2rem; display:flex; align-items:center; justify-content:center;"><i class="fas fa-user-graduate gold-text" style="font-size: 4rem;"></i></div></div>
+      <div style="flex:1.5;"><h2 class="gold-text" style="font-size: 2.5rem;">Precious · Visionary</h2><p>From University of Venda, Precious redefines affordable luxury. Each Patron Fragrance is an olfactory masterpiece, blending passion with haute parfumerie techniques.</p></div>
+    </div>
+  </section>
+
+  <!-- Product Collection -->
+  <section id="shop" style="padding: 3rem 1.5rem; max-width: 1280px; margin: auto;">
+    <h2 class="gold-text" style="font-size: 2.8rem; text-align: center;">The Collection</h2>
+    <div class="collection-grid" style="margin-top: 2rem;">
+      <div class="glass product-card" data-name="After Hours" data-price="650"><div class="fragrance-icon"><i class="fas fa-moon gold-text" style="font-size: 3rem;"></i></div><h3>After Hours</h3><div class="perfume-sub">Eau de Parfum · 100ml</div><div class="note-description"><span>Bergamot</span><span class="note-divider"></span><span>Midnight Iris</span><span class="note-divider"></span><span>Suede</span></div><p class="gold-text product-price">R650</p><button class="add-to-cart btn-premium">ADD TO CART</button></div>
+      <div class="glass product-card" data-name="Tobacco Oud" data-price="680"><div class="fragrance-icon"><i class="fas fa-fire gold-text" style="font-size: 3rem;"></i></div><h3>Tobacco Oud</h3><div class="perfume-sub">Eau de Parfum · 100ml</div><div class="note-description"><span>Smoky</span><span class="note-divider"></span><span>Leather</span><span class="note-divider"></span><span>Oud Royale</span></div><p class="gold-text product-price">R680</p><button class="add-to-cart btn-premium">ADD TO CART</button></div>
+      <div class="glass product-card" data-name="Divine" data-price="590"><div class="fragrance-icon"><i class="fas fa-star gold-text" style="font-size: 3rem;"></i></div><h3>· DIVINE ·</h3><div class="perfume-sub">Extrait de Parfum</div><div class="note-description"><span>Jasmine</span><span class="note-divider"></span><span>Musk</span><span class="note-divider"></span><span>Amberwood</span></div><p class="gold-text product-price">R590</p><button class="add-to-cart btn-premium">ADD TO CART</button></div>
+      <div class="glass product-card" data-name="Rouge Aura" data-price="620"><div class="fragrance-icon"><i class="fas fa-gem gold-text" style="font-size: 3rem;"></i></div><h3>Rouge Aura</h3><div class="perfume-sub">Eau de Parfum</div><div class="note-description"><span>Spiced Berries</span><span class="note-divider"></span><span>Saffron</span><span class="note-divider"></span><span>Amber Resin</span></div><p class="gold-text product-price">R620</p><button class="add-to-cart btn-premium">ADD TO CART</button></div>
+      <div class="glass product-card" data-name="Cutter House" data-price="710"><div class="fragrance-icon"><i class="fas fa-building gold-text" style="font-size: 3rem;"></i></div><h3>Cutter House</h3><div class="perfume-sub">Prestige Edition</div><div class="note-description"><span>Cognac</span><span class="note-divider"></span><span>Cedarwood</span><span class="note-divider"></span><span>Tonka Bean</span></div><p class="gold-text product-price">R710</p><button class="add-to-cart btn-premium">ADD TO CART</button></div>
+      <div class="glass product-card" data-name="Vivip Lady" data-price="540"><div class="fragrance-icon"><i class="fas fa-feather-alt gold-text" style="font-size: 3rem;"></i></div><h3>Vivip Lady</h3><div class="perfume-sub">Eau de Parfum</div><div class="note-description"><span>White Florals</span><span class="note-divider"></span><span>Vanilla Orchid</span><span class="note-divider"></span><span>Sandalwood</span></div><p class="gold-text product-price">R540</p><button class="add-to-cart btn-premium">ADD TO CART</button></div>
+    </div>
+  </section>
+
+  <!-- Gallery -->
+  <section id="gallery" style="padding: 3rem 1.5rem; max-width: 1400px; margin: auto;">
+    <h2 class="gold-text" style="font-size: 2.5rem; text-align: center;">Behind the Fragrance · Visual Journey</h2>
+    <div class="media-grid" id="dynamic-gallery">
+      <div class="media-item" data-src="https://images.pexels.com/photos/965324/pexels-photo-965324.jpeg?auto=compress&cs=tinysrgb&w=800" data-sub-html="<h4>Perfume Creation</h4><p>Artisanal blending session</p>"><img src="https://images.pexels.com/photos/965324/pexels-photo-965324.jpeg?auto=compress&cs=tinysrgb&w=600" alt="perfume creation"></div>
+      <div class="media-item" data-src="https://images.pexels.com/photos/3943765/pexels-photo-3943765.jpeg?auto=compress&cs=tinysrgb&w=800" data-sub-html="<h4>Precious at Work</h4><p>Founder crafting signature scents</p>"><img src="https://images.pexels.com/photos/3943765/pexels-photo-3943765.jpeg?auto=compress&cs=tinysrgb&w=600" alt="precious working"></div>
+      <div class="media-item" data-src="https://images.pexels.com/photos/4253315/pexels-photo-4253315.jpeg?auto=compress&cs=tinysrgb&w=800" data-sub-html="<h4>Luxury Bottles</h4><p>Patron After Hours</p>"><img src="https://images.pexels.com/photos/4253315/pexels-photo-4253315.jpeg?auto=compress&cs=tinysrgb&w=600" alt="luxury bottle"></div>
+      <div class="media-item" data-src="https://images.pexels.com/photos/6326399/pexels-photo-6326399.jpeg?auto=compress&cs=tinysrgb&w=800" data-sub-html="<h4>UNIVEN Pop-up</h4><p>Student entrepreneur event</p>"><img src="https://images.pexels.com/photos/6326399/pexels-photo-6326399.jpeg?auto=compress&cs=tinysrgb&w=600" alt="univen event"></div>
+      <div class="media-item" data-video='{"source": [{"src":"https://www.w3schools.com/html/mov_bbb.mp4", "type":"video/mp4"}], "attributes": {"preload": false, "controls": true}}' data-sub-html="<h4>Perfume Blending Session</h4><p>Step-by-step creation</p>"><video src="https://www.w3schools.com/html/mov_bbb.mp4" controls muted style="width:100%; height:240px; object-fit:cover;" preload="metadata"></video></div>
+      <div class="media-item" data-src="https://images.pexels.com/photos/7006048/pexels-photo-7006048.jpeg?auto=compress&cs=tinysrgb&w=800" data-sub-html="<h4>Signature Scent Workshop</h4><p>Premium event</p>"><img src="https://images.pexels.com/photos/7006048/pexels-photo-7006048.jpeg?auto=compress&cs=tinysrgb&w=600" alt="workshop"></div>
+    </div>
+    <p style="text-align:center; margin-top:1rem;" class="gold-text">✨ Click any image or video to expand & zoom. Videos have full controls.</p>
+  </section>
+
+  <!-- Workshop Flyer -->
+  <section id="workshop" style="padding: 2rem 1.5rem; max-width: 1100px; margin: auto;">
+    <div class="glass" style="padding: 2rem; border-radius: 2rem;">
+      <h2 class="gold-text">THE ART OF PERFUME CREATION</h2>
+      <p><i class="fas fa-ticket-alt gold-text"></i> PREMIUM TICKET · One-on-one guidance</p>
+      <div style="display: flex; flex-wrap: wrap; gap: 1rem; margin: 1rem 0;"><span>✨ Step-by-step blending</span><span>📦 Branding & supplier tips</span><span>🎁 Take-home samples</span></div>
+      <div><strong class="gold-text">17TH JUNE · R500 per person</strong></div>
+      <button id="workshopWhatsBtn" class="btn-premium" style="margin-top: 1rem;"><i class="fab fa-whatsapp"></i> Reserve via WhatsApp</button>
+    </div>
+  </section>
+
+  <!-- Cart Drawer -->
+  <div id="cart-drawer" class="cart-drawer">
+    <div style="display: flex; justify-content: space-between;"><h2 class="gold-text">Your Collection</h2><i class="fas fa-times gold-text" id="close-cart" style="font-size:1.5rem; cursor:pointer;"></i></div>
+    <div id="cart-items" style="flex:1; margin: 1.5rem 0; overflow-y:auto;"></div>
+    <div><p>Total: <span id="cart-total" class="gold-text">R0</span></p>
+    <button id="checkout-btn" class="btn-premium" style="width:100%;"><i class="fab fa-whatsapp"></i> Order via WhatsApp</button></div>
+  </div>
+
+  <footer id="contact" style="text-align:center; padding: 2rem;"><i class="fab fa-whatsapp gold-text"></i> +27 76 209 6948 | @patronfragrances | © PATRON FRAGRANCES</footer>
+</div>
+
+<!-- Mandatory Checkout Modal -->
+<div id="checkoutModal" class="checkout-modal">
+  <div class="modal-content">
+    <h3 class="gold-text">Complete Your Order</h3>
+    <form id="checkoutForm">
+      <div class="form-group">
+        <label>Full Name *</label>
+        <input type="text" id="customerName" placeholder="e.g., Thando Nkosi" required>
+      </div>
+      <div class="form-group">
+        <label>Location / Address *</label>
+        <input type="text" id="customerLocation" placeholder="Campus, residence or street address" required>
+      </div>
+      <div class="form-group">
+        <label>Delivery or Collection?</label>
+        <div class="radio-group">
+          <label><input type="radio" name="orderType" value="Delivery" checked> Delivery</label>
+          <label><input type="radio" name="orderType" value="Collection"> Collection (UNIVEN)</label>
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Preferred Date *</label>
+        <input type="date" id="preferredDate" required>
+      </div>
+      <div class="modal-buttons">
+        <button type="button" id="cancelModalBtn" class="btn-outline-gold" style="background:transparent; border:1px solid #d4af37;">Cancel</button>
+        <button type="submit" class="btn-premium">Proceed to WhatsApp</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script type="importmap">
+  { "imports": { "three": "https://unpkg.com/three@0.128.0/build/three.module.js" } }
+</script>
+<script type="module">
+  import * as THREE from 'three';
+  
+  window.addEventListener('load', () => {
+    setTimeout(() => { const ls = document.getElementById('loading-screen'); if(ls) { ls.style.opacity = '0'; ls.style.visibility = 'hidden'; } }, 1500);
+    initLightGallery();
+  });
+  
+  // ThreeJS background
+  const canvas = document.getElementById('particle-canvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true });
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(75, window.innerWidth/innerHeight, 0.1, 1000);
+  camera.position.z = 6;
+  const positions = new Float32Array(500 * 3);
+  for(let i=0;i<500;i++) { positions[i*3] = (Math.random()-0.5)*16; positions[i*3+1] = (Math.random()-0.5)*12; positions[i*3+2] = (Math.random()-0.5)*10; }
+  const particleGeo = new THREE.BufferGeometry();
+  particleGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  const particleMat = new THREE.PointsMaterial({ color: 0xd4af37, size: 0.028, transparent: true, blending: THREE.AdditiveBlending });
+  const stars = new THREE.Points(particleGeo, particleMat);
+  scene.add(stars);
+  function animateStars() { requestAnimationFrame(animateStars); stars.rotation.y += 0.0003; renderer.render(scene, camera); }
+  animateStars();
+  window.addEventListener('resize', () => { camera.aspect = window.innerWidth/innerHeight; camera.updateProjectionMatrix(); renderer.setSize(window.innerWidth, window.innerHeight); });
+  
+  // UI Interactions
+  const hamburger = document.getElementById('hamburger-btn');
+  const mobileMenu = document.getElementById('mobile-menu');
+  const closeMenuBtn = document.getElementById('close-menu-btn');
+  hamburger?.addEventListener('click', () => mobileMenu.classList.add('open'));
+  closeMenuBtn?.addEventListener('click', () => mobileMenu.classList.remove('open'));
+  document.querySelectorAll('.mobile-menu a').forEach(a => a.addEventListener('click', () => mobileMenu.classList.remove('open')));
+  
+  const cartDrawer = document.getElementById('cart-drawer');
+  const cartIcon = document.getElementById('cart-icon');
+  const closeCart = document.getElementById('close-cart');
+  cartIcon?.addEventListener('click', () => cartDrawer.classList.add('open'));
+  closeCart?.addEventListener('click', () => cartDrawer.classList.remove('open'));
+  
+  let cart = [];
+  const cartItemsDiv = document.getElementById('cart-items');
+  const cartTotalSpan = document.getElementById('cart-total');
+  const cartCounterSpan = document.getElementById('cart-counter');
+  
+  function updateCartUI() {
+    cartItemsDiv.innerHTML = '';
+    let total = 0, totalItems = 0;
+    cart.forEach((item, idx) => {
+      total += item.price * item.qty;
+      totalItems += item.qty;
+      const row = document.createElement('div');
+      row.className = 'glass';
+      row.style.padding = '0.6rem';
+      row.style.marginBottom = '0.6rem';
+      row.style.borderRadius = '24px';
+      row.innerHTML = `<span>${item.name} x${item.qty}</span><span>R${item.price*item.qty}</span><i class="fas fa-trash-alt" data-index="${idx}" style="cursor:pointer; color:#d4af37; margin-left:10px;"></i>`;
+      cartItemsDiv.appendChild(row);
+    });
+    cartTotalSpan.innerText = `R${total}`;
+    if(totalItems > 0) { cartCounterSpan.style.display = 'inline-block'; cartCounterSpan.innerText = totalItems; } 
+    else { cartCounterSpan.style.display = 'none'; }
+    document.querySelectorAll('.fa-trash-alt').forEach(icon => {
+      icon.addEventListener('click', (e) => { const idx = e.target.dataset.index; cart.splice(idx,1); updateCartUI(); });
+    });
+  }
+  
+  function animateAddToCart(btn, card, name, price) {
+    btn.style.transform = 'scale(0.96)';
+    setTimeout(() => btn.style.transform = '', 150);
+    btn.style.boxShadow = '0 0 20px #f9e076';
+    setTimeout(() => btn.style.boxShadow = '', 350);
+    const iconElem = card.querySelector('.fragrance-icon i');
+    if(iconElem) {
+      const rect = iconElem.getBoundingClientRect();
+      const startX = rect.left + rect.width/2, startY = rect.top + rect.height/2;
+      const cartRect = cartIcon.getBoundingClientRect();
+      const endX = cartRect.left + cartRect.width/2, endY = cartRect.top + cartRect.height/2;
+      const flyEl = document.createElement('div');
+      flyEl.className = 'flying-perfume';
+      flyEl.innerHTML = `<i class="fas ${Array.from(iconElem.classList).find(c=>c.startsWith('fa-'))}" style="font-size:2rem;color:#d4af37;filter:drop-shadow(0 0 6px gold);"></i>`;
+      flyEl.style.left = `${startX}px`; flyEl.style.top = `${startY}px`; flyEl.style.transform = 'translate(-50%,-50%)';
+      document.body.appendChild(flyEl);
+      for(let i=0;i<16;i++) { 
+        let s = document.createElement('div'); s.innerHTML='✦'; s.style.position='fixed'; s.style.left=`${startX+(Math.random()-0.5)*50}px`; s.style.top=`${startY+(Math.random()-0.5)*40}px`; s.style.color='#f9e076'; s.style.fontSize=`${12+Math.random()*12}px`; s.style.transition='all 0.8s ease-out'; s.style.opacity='0.9'; document.body.appendChild(s);
+        setTimeout(()=>{ s.style.transform=`translate(${(Math.random()-0.5)*80}px, -70px)`; s.style.opacity='0'; setTimeout(()=>s.remove(),700); },10);
+      }
+      requestAnimationFrame(()=>{ flyEl.style.left=`${endX}px`; flyEl.style.top=`${endY}px`; flyEl.style.transform='translate(-50%,-50%) scale(0.3)'; flyEl.style.opacity='0.6'; });
+      setTimeout(()=>{ flyEl.remove(); cartIcon.classList.add('cart-bounce','cart-pulse'); setTimeout(()=>cartIcon.classList.remove('cart-bounce','cart-pulse'),500);
+        const toast = document.createElement('div'); toast.className='toast-success'; toast.innerHTML=`<i class="fas fa-check-circle"></i> “${name}” added to Collection`; document.body.appendChild(toast); setTimeout(()=>toast.classList.add('show'),10); setTimeout(()=>{toast.classList.remove('show');setTimeout(()=>toast.remove(),400);},2000);
+        const existing = cart.find(i=>i.name===name); if(existing) existing.qty++; else cart.push({name, price, qty:1}); updateCartUI();
+      },650);
+    } else {
+      const existing = cart.find(i=>i.name===name); if(existing) existing.qty++; else cart.push({name, price, qty:1}); updateCartUI();
+      cartIcon.classList.add('cart-bounce'); setTimeout(()=>cartIcon.classList.remove('cart-bounce'),400);
+    }
+  }
+  
+  document.querySelectorAll('.add-to-cart').forEach(btn => {
+    btn.addEventListener('click', (e) => {
+      const card = btn.closest('.product-card');
+      const name = card.dataset.name;
+      const price = parseInt(card.dataset.price);
+      animateAddToCart(btn, card, name, price);
+    });
+  });
+  
+  // Checkout modal logic (mandatory details)
+  const modal = document.getElementById('checkoutModal');
+  const checkoutBtn = document.getElementById('checkout-btn');
+  const cancelModal = document.getElementById('cancelModalBtn');
+  const checkoutForm = document.getElementById('checkoutForm');
+  
+  function openModal() { modal.classList.add('active'); }
+  function closeModal() { modal.classList.remove('active'); }
+  
+  checkoutBtn?.addEventListener('click', () => {
+    if(cart.length === 0) {
+      alert("Your collection is empty. Please add fragrances first.");
+      return;
+    }
+    openModal();
+  });
+  cancelModal?.addEventListener('click', closeModal);
+  
+  checkoutForm?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const name = document.getElementById('customerName').value.trim();
+    const location = document.getElementById('customerLocation').value.trim();
+    const orderTypeElem = document.querySelector('input[name="orderType"]:checked');
+    const orderType = orderTypeElem ? orderTypeElem.value : "Delivery";
+    const preferredDate = document.getElementById('preferredDate').value;
+    if(!name || !location || !preferredDate) {
+      alert("Please fill in all mandatory fields (Name, Location, and Preferred Date).");
+      return;
+    }
+    // Build WhatsApp message with order + customer details
+    let message = `🛍️ *NEW PATRON ORDER*%0A%0A`;
+    message += `👤 *Name:* ${encodeURIComponent(name)}%0A`;
+    message += `📍 *Location:* ${encodeURIComponent(location)}%0A`;
+    message += `🚚 *Option:* ${orderType}%0A`;
+    message += `📅 *Preferred Date:* ${preferredDate}%0A%0A`;
+    message += `✨ *FRAGRANCES:*%0A`;
+    cart.forEach(item => { message += `• ${item.name} x${item.qty} — R${item.price * item.qty}%0A`; });
+    const total = cart.reduce((s,i)=> s + i.price * i.qty, 0);
+    message += `%0A💰 *TOTAL:* R${total}%0A%0A`;
+    message += `Thank you, Precious! 🙌`;
+    
+    window.open(`https://wa.me/27762096948?text=${message}`, '_blank');
+    closeModal();
+    // optional: clear cart after order? we keep for UX but not mandatory
+    // cart = []; updateCartUI(); (optional)
+  });
+  
+  document.getElementById('workshopWhatsBtn')?.addEventListener('click',()=>window.open('https://wa.me/27762096948?text=I%20want%20to%20reserve%20PREMIUM%20PERFUME%20WORKSHOP%20(R500)%20on%2017th%20June','_blank'));
+  document.getElementById('exploreBtn')?.addEventListener('click',()=>document.getElementById('shop')?.scrollIntoView({behavior:'smooth'}));
+  
+  function initLightGallery() {
+    const galleryElement = document.getElementById('dynamic-gallery');
+    if(galleryElement && window.lightGallery) {
+      window.lightGallery(galleryElement, { selector: '.media-item', plugins: [lgZoom, lgVideo], speed: 500, licenseKey: 'OPEN-SOURCE', videoMaxWidth: '90vw', zoomFromOrigin: true });
+    }
+  }
+  document.querySelectorAll('.media-item video').forEach(vid => { vid.setAttribute('controls', 'true'); vid.setAttribute('playsinline', 'true'); });
+</script>
+</body>
+</html>
